@@ -1,0 +1,2 @@
+Stockfish 19 Lite: GPLv3, Stockfish-Copying.txt. Corresponding source: https://github.com/nmrugg/stockfish.js/tree/v19.0.1
+Fairy-Stockfish NNUE WASM 1.1.12: GPLv3, fairy/Copying.txt and fairy/AUTHORS. Corresponding source: https://github.com/fairy-stockfish/fairy-stockfish.wasm/tree/b2e693ef
