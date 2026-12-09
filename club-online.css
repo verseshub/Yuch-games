@@ -1,2 +1,27 @@
 .club-online-overlay[hidden]{display:none!important}.club-online-overlay{position:fixed;inset:0;z-index:9999;background:#132b26f5;display:grid;place-items:center;padding:18px;overflow:auto;color:#f0dbac;font-family:system-ui;text-align:center}.club-online-panel{width:min(100%,380px);max-height:100%;overflow:auto;padding:20px;background:#203d31;border:1px solid #998357;border-radius:16px}.club-online-panel h2{font-size:25px;color:#f0dbac;margin:4px 0 22px}.club-online-panel button,.club-online-button{display:block;width:min(100%,320px);margin:9px auto;padding:12px;border:1px solid #998357;border-radius:11px;background:#203d31;color:#efdaab;font:600 16px system-ui;cursor:pointer}.club-online-panel button.primary{background:#d8bc7e;color:#183328}.club-online-panel button:disabled{opacity:.55}.club-online-panel label{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:15px auto;color:#efdaab}.club-online-panel input,.club-online-panel select{max-width:62%;min-width:0;border-radius:8px;padding:9px;background:#102820;color:#efdaab;border:1px solid #998357;font-size:16px}.club-online-panel input[inputmode=numeric]{font:bold 22px monospace;letter-spacing:3px;text-align:center}.club-online-panel .yuch-room-code{font:bold clamp(36px,12vw,54px) monospace;letter-spacing:4px;margin:10px 0}.club-online-panel .yuch-message{min-height:18px;color:#ffcf96;overflow-wrap:anywhere;font-size:13px}.club-online-button:disabled{opacity:.5}
 .club-online-panel{display:block;position:relative;inset:auto;box-sizing:border-box;text-align:center;min-height:0}.club-online-panel>button{display:block}.club-online-overlay{box-sizing:border-box;padding-top:max(18px,env(safe-area-inset-top));padding-bottom:max(18px,env(safe-area-inset-bottom))}
+
+/* Compact menu entries only; keep lobby and gameplay controls intact. */
+button.club-online-button{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:max-content;max-width:100%;min-width:0;min-height:44px;margin:0;padding:9px 12px;line-height:1.2;font:600 14px system-ui;white-space:nowrap}
+#menu .club-start-row{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px auto 0;max-width:100%}
+#menu .club-start-row>button{width:max-content;max-width:100%;min-height:44px;margin:0;padding:9px 14px;font-size:14px;white-space:nowrap}
+/* Durak: two compact columns, including records and online mode. */
+#menu .club-durak-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px;width:min(100%,340px);margin:6px auto 0;align-items:end}
+#menu .club-durak-grid label{display:flex;flex-direction:column;gap:4px;margin:0;font-size:14px;min-width:0}
+#menu .club-durak-grid input,#menu .club-durak-grid select{width:100%;min-width:0;font-size:14px;padding:7px 5px;min-height:44px}
+#menu .club-durak-grid>button{justify-self:center;min-width:0;margin:0;font-size:14px;padding:9px 12px;white-space:nowrap}
+/* Checkers: retain a three-button first row even on narrow iPhones. */
+#menu #players.top-row{display:grid;grid-template-columns:minmax(0,1.16fr) minmax(0,.72fr) minmax(0,1.12fr);gap:6px}
+#menu #players.top-row>button{width:100%;min-width:0;max-width:100%;padding:8px 3px;margin:0;min-height:44px;white-space:normal;line-height:1.15;font:600 clamp(12px,3.4vw,15px) system-ui}
+#menu .club-checkers-name{display:flex;align-items:center;justify-content:center;gap:8px;max-width:100%;margin:4px auto}
+#menu .club-checkers-name #name1{flex:0 1 180px;width:180px;min-width:0;min-height:44px;margin:0;padding:9px 10px;font-size:15px}
+#menu .club-checkers-name #open-records{flex:0 0 auto;width:max-content;margin:0;padding:8px 12px;min-height:44px;font-size:14px;white-space:nowrap}
+/* Domino: inline label, shorter input, Top-5; Start + online below. */
+#menu .club-domino-name{display:flex;align-items:center;justify-content:center;gap:6px;width:min(100%,380px);margin:10px auto}
+#menu .club-domino-name label{flex:0 0 auto;margin:0;font-size:clamp(12px,3.5vw,14px);white-space:nowrap}
+#menu .club-domino-name #player-name{flex:0 1 145px;width:145px;min-width:0;margin:0;padding:8px 5px;min-height:44px;font-size:14px}
+#menu .club-domino-name #top-five{flex:0 0 auto;width:max-content;margin:0;padding:8px 9px;min-height:44px;font-size:14px;white-space:nowrap}
+/* Memento: same three-column geometry as the difficulty row. */
+#setup .club-memory-modes{grid-template-columns:repeat(3,minmax(0,1fr))}
+#setup .club-memory-modes>button{width:100%;min-width:0;max-width:100%;margin:0;padding:12px 3px;min-height:51px;font-size:clamp(12px,3.5vw,16px);line-height:1.15;white-space:normal}
+#setup .club-memory-modes>.club-online-button{display:block;background:linear-gradient(#253b5b,#14253f);color:#f5d78a;border:1px solid #f5d78a;border-radius:15px;font-family:inherit;font-weight:bold;box-shadow:inset 0 1px 0 #fff6,0 7px 20px #0007}
