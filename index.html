@@ -6,7 +6,7 @@
 
 
 
-<meta name="yuch-version" content="1.2.0">
+<meta name="yuch-version" content="1.3.0">
 <meta name="theme-color" content="#132b30"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="YUCH Games">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png"><link rel="icon" type="image/png" sizes="16x16" href="./favicon-16.png"><link rel="shortcut icon" href="./favicon.ico"><link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
@@ -14,7 +14,7 @@
 
 <script id="yuch-pwa-loader">
 (()=>{
- const VERSION="1.2.0", REQUIRED=["./index.html","./art/buttercups.png","./art/checkers.png","./art/chess.png","./art/domino.png","./art/durak.png","./art/memento.png","./club-online.css","./club-online.js","./club-shared.js","./club.css","./club.js","./games/buttercups/index.html","./games/checkers/index.html","./games/chess/ENGINE-LICENSES.txt","./games/chess/Stockfish-Copying.txt","./games/chess/chess-network.js","./games/chess/crazy-fallback.js","./games/chess/fairy/AUTHORS","./games/chess/fairy/Copying.txt","./games/chess/fairy/bridge.js","./games/chess/fairy/stockfish.js","./games/chess/fairy/stockfish.wasm","./games/chess/fairy/stockfish.worker.js","./games/chess/firebase-config.js","./games/chess/index.html","./games/chess/stockfish-19-lite-single.js","./games/chess/stockfish-19-lite-single.wasm","./games/chess/yuch-network.css","./games/chess/yuch-network.js","./games/domino/index.html","./games/durak/index.html","./games/memento/index.html","./music/duck-dance.mp3","./music/libertango.mp3","./music/memento-original.mp3","./music/pulp-fiction.mp3","./music/ragtime.mp3","./music/the-toy.mp3","./music/yakety-sax.mp3"];
+ const VERSION="1.3.0", REQUIRED=["./index.html","./art/buttercups.png","./art/checkers.png","./art/chess.png","./art/domino.png","./art/durak.png","./art/memento.png","./club-online.css","./club-online.js","./club-shared.js","./club.css","./club.js","./games/buttercups/index.html","./games/checkers/index.html","./games/chess/ENGINE-LICENSES.txt","./games/chess/Stockfish-Copying.txt","./games/chess/chess-network.js","./games/chess/crazy-fallback.js","./games/chess/fairy/AUTHORS","./games/chess/fairy/Copying.txt","./games/chess/fairy/bridge.js","./games/chess/fairy/stockfish.js","./games/chess/fairy/stockfish.wasm","./games/chess/fairy/stockfish.worker.js","./games/chess/firebase-config.js","./games/chess/index.html","./games/chess/stockfish-19-lite-single.js","./games/chess/stockfish-19-lite-single.wasm","./games/chess/yuch-network.css","./games/chess/yuch-network.js","./games/domino/index.html","./games/durak/index.html","./games/memento/index.html","./music/duck-dance.mp3","./music/libertango.mp3","./music/memento-original.mp3","./music/pulp-fiction.mp3","./music/ragtime.mp3","./music/the-toy.mp3","./music/yakety-sax.mp3"];
  const set=(state,text)=>{document.documentElement.dataset.yuchOffline=state;document.documentElement.dataset.yuchOfflineDetail=text;};
  const workerVersion=controller=>new Promise(resolve=>{if(!controller)return resolve(null);const ch=new MessageChannel();const timeout=setTimeout(()=>{ch.port1.close();resolve(null);},1000);ch.port1.onmessage=e=>{clearTimeout(timeout);ch.port1.close();resolve(e.data);};try{controller.postMessage('YUCH_VERSION',[ch.port2]);}catch(e){clearTimeout(timeout);resolve(null);}});
  async function verify(reg){
