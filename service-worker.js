@@ -1,12 +1,12 @@
 /* Studio Yuch PWA protocol 4: network-first navigation, scoped cache, exact build handshake. */
 const YUCH_SW_PROTOCOL=4;
-const VERSION="1.6.0";
+const VERSION="1.7.0";
 const PREFIX='yuch:'+self.registration.scope+':';
 const CACHE=PREFIX+VERSION;
 const DOC=new URL('index.html',self.registration.scope).href;
 const ROOT=new URL('./',self.registration.scope).href;
 const REQUIRED=["./index.html","./art/buttercups.png","./art/checkers.png","./art/chess.png","./art/domino.png","./art/durak.png","./art/memento.png","./club-online.css","./club-online.js","./club-shared.js","./club.css","./club.js","./games/buttercups/index.html","./games/checkers/index.html","./games/chess/ENGINE-LICENSES.txt","./games/chess/Stockfish-Copying.txt","./games/chess/chess-network.js","./games/chess/crazy-fallback.js","./games/chess/fairy/AUTHORS","./games/chess/fairy/Copying.txt","./games/chess/fairy/bridge.js","./games/chess/fairy/stockfish.js","./games/chess/fairy/stockfish.wasm","./games/chess/fairy/stockfish.worker.js","./games/chess/firebase-config.js","./games/chess/index.html","./games/chess/stockfish-19-lite-single.js","./games/chess/stockfish-19-lite-single.wasm","./games/chess/yuch-network.css","./games/chess/yuch-network.js","./games/domino/index.html","./games/durak/index.html","./games/memento/index.html","./music/duck-dance.mp3","./music/libertango.mp3","./music/pulp-fiction.mp3","./music/ragtime.mp3","./music/the-toy.mp3","./music/yakety-sax.mp3"];
-const OPTIONAL=["./yuch-icons/1.5.0/icon-192.png","./icon-192.png","./yuch-icons/1.5.0/icon-512.png","./icon-512.png","./yuch-icons/1.5.0/apple-touch-icon.png","./apple-touch-icon.png","./yuch-icons/1.5.0/favicon-32.png","./favicon-32.png","./yuch-icons/1.5.0/favicon-16.png","./favicon-16.png","./yuch-icons/1.5.0/favicon.ico","./favicon.ico","./yuch-icons/1.5.0/icon-maskable.png","./icon-maskable.png","./manifest.webmanifest"];
+const OPTIONAL=["./yuch-icons/1.7.0/icon-192.png","./icon-192.png","./yuch-icons/1.7.0/icon-512.png","./icon-512.png","./yuch-icons/1.7.0/apple-touch-icon.png","./apple-touch-icon.png","./yuch-icons/1.7.0/favicon-32.png","./favicon-32.png","./yuch-icons/1.7.0/favicon-16.png","./favicon-16.png","./yuch-icons/1.7.0/favicon.ico","./favicon.ico","./yuch-icons/1.7.0/icon-maskable.png","./icon-maskable.png","./manifest.webmanifest"];
 const absolute=p=>new URL(p,self.registration.scope).href;
 const NAV_TIMEOUT=1500;
 const network=async request=>{
