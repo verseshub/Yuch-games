@@ -1,12 +1,12 @@
 /* Studio Yuch PWA protocol 4: network-first navigation, scoped cache, exact build handshake. */
 const YUCH_SW_PROTOCOL=4;
-const VERSION="1.4.0";
+const VERSION="1.6.0";
 const PREFIX='yuch:'+self.registration.scope+':';
 const CACHE=PREFIX+VERSION;
 const DOC=new URL('index.html',self.registration.scope).href;
 const ROOT=new URL('./',self.registration.scope).href;
 const REQUIRED=["./index.html","./art/buttercups.png","./art/checkers.png","./art/chess.png","./art/domino.png","./art/durak.png","./art/memento.png","./club-online.css","./club-online.js","./club-shared.js","./club.css","./club.js","./games/buttercups/index.html","./games/checkers/index.html","./games/chess/ENGINE-LICENSES.txt","./games/chess/Stockfish-Copying.txt","./games/chess/chess-network.js","./games/chess/crazy-fallback.js","./games/chess/fairy/AUTHORS","./games/chess/fairy/Copying.txt","./games/chess/fairy/bridge.js","./games/chess/fairy/stockfish.js","./games/chess/fairy/stockfish.wasm","./games/chess/fairy/stockfish.worker.js","./games/chess/firebase-config.js","./games/chess/index.html","./games/chess/stockfish-19-lite-single.js","./games/chess/stockfish-19-lite-single.wasm","./games/chess/yuch-network.css","./games/chess/yuch-network.js","./games/domino/index.html","./games/durak/index.html","./games/memento/index.html","./music/duck-dance.mp3","./music/libertango.mp3","./music/pulp-fiction.mp3","./music/ragtime.mp3","./music/the-toy.mp3","./music/yakety-sax.mp3"];
-const OPTIONAL=["./yuch-icons/1.2.0/icon-192.png","./icon-192.png","./yuch-icons/1.2.0/icon-512.png","./icon-512.png","./yuch-icons/1.2.0/apple-touch-icon.png","./apple-touch-icon.png","./yuch-icons/1.2.0/favicon-32.png","./favicon-32.png","./yuch-icons/1.2.0/favicon-16.png","./favicon-16.png","./yuch-icons/1.2.0/favicon.ico","./favicon.ico","./yuch-icons/1.2.0/icon-maskable.png","./icon-maskable.png","./manifest.webmanifest"];
+const OPTIONAL=["./yuch-icons/1.5.0/icon-192.png","./icon-192.png","./yuch-icons/1.5.0/icon-512.png","./icon-512.png","./yuch-icons/1.5.0/apple-touch-icon.png","./apple-touch-icon.png","./yuch-icons/1.5.0/favicon-32.png","./favicon-32.png","./yuch-icons/1.5.0/favicon-16.png","./favicon-16.png","./yuch-icons/1.5.0/favicon.ico","./favicon.ico","./yuch-icons/1.5.0/icon-maskable.png","./icon-maskable.png","./manifest.webmanifest"];
 const absolute=p=>new URL(p,self.registration.scope).href;
 const NAV_TIMEOUT=1500;
 const network=async request=>{
@@ -26,7 +26,7 @@ self.addEventListener('install',event=>event.waitUntil((async()=>{
   if(!await sameBuild(response))throw new Error('Wrong or unavailable release document');
   await cache.put(ROOT,response.clone());
   await cache.put(DOC,response);
-  for(const path of REQUIRED){const url=absolute(path);if(url!==DOC){const r=await fetch(url,{cache:'reload'});if(!r.ok)throw new Error('Required resource '+path);if(url.endsWith('/index.html')&&!await sameBuild(r))throw new Error('Mismatched game document '+path);await cache.put(url,r);}}
+  for(const path of REQUIRED){const url=absolute(path);if(url!==DOC){const r=await fetch(url,{cache:'reload'});if(!r.ok)throw new Error('Required resource '+path);await cache.put(url,r);}}
   await Promise.all(OPTIONAL.map(async path=>{try{const url=absolute(path);const r=await fetch(url,{cache:'reload'});if(r.ok)await cache.put(url,r);}catch(e){console.warn('Optional icon/manifest unavailable',path);}}));
   await self.skipWaiting();
  }catch(error){await caches.delete(CACHE);throw error;}
@@ -41,16 +41,15 @@ self.addEventListener('fetch',event=>{
  const url=new URL(request.url);if(!url.href.startsWith(ROOT))return;
  if(request.mode==='navigate'){
   const path=url.origin+url.pathname;
-  const target=(path===ROOT||path===DOC)?DOC:REQUIRED.map(absolute).find(p=>p===path&&p.endsWith('/index.html'));
-  if(!target)return; // only known club/game documents
+  if(path!==ROOT&&path!==DOC)return; // do not replace arbitrary 404s with the game
   event.respondWith((async()=>{
    const cache=await caches.open(CACHE);
    // Never serve an old page first when online; never mix a new document into an old release cache.
-   const cached=await cache.match(target);
+   const cached=await cache.match(DOC);
    if(cached&&self.navigator?.onLine===false)return cached;
-   try{const response=await network(request);if(response.ok){if(await sameBuild(response)){await cache.put(target,response.clone());if(target===DOC)await cache.put(ROOT,response.clone());return response;}if(!cached)return response; // retain an atomic release until the new worker activates
+   try{const response=await network(request);if(response.ok){if(await sameBuild(response)){await cache.put(DOC,response.clone());await cache.put(ROOT,response.clone());return response;}if(!cached)return response; // retain an atomic release until the new worker activates
    }if(!cached&&response.status<500)return response;}catch(e){}
-   return (await cache.match(target))||Response.error();
+   return (await cache.match(DOC))||Response.error();
   })());return;
  }
  const known=[...REQUIRED,...OPTIONAL].map(absolute).includes(url.href);
