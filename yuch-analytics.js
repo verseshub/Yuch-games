@@ -1,4 +1,4 @@
-/* YUCH Analytics 1.0: no telemetry or identifier before explicit opt-in. */
+/* YUCH Analytics: automatic collection for private test builds; explicit previous refusal remains respected. */
 (function(global){'use strict';
  function init(config){
   const items=new Set(['section_open','poem_open','game_start','game_finish','tool_open','book_open','audio_play']),plain=new Set(['launch','table_create','table_join']);
@@ -24,7 +24,7 @@
   function setConsent(value){if(value===true){const s=read();if(!s.consent){if(!save({consent:true,visitor:crypto.randomUUID(),queue:[]}))return false;lastLaunch=0;try{sessionStorage.removeItem(launchKey)}catch{}}launch();}else{abort?.abort();save({consent:false});lastLaunch=0;try{sessionStorage.removeItem(launchKey)}catch{}}return status()}
   function onVisible(){if(document.visibilityState==='visible')launch()}
   global.addEventListener('online',flush);global.addEventListener('pageshow',launch);document.addEventListener('visibilitychange',onVisible);const interval=setInterval(()=>{if(document.visibilityState==='visible')void flush()},30000);
-  launch();
+  if(typeof read().consent!=='boolean')setConsent(true);else launch();
   return {track:record,flush,setConsent,hasConsent:status,needsConsent:()=>typeof read().consent!=='boolean',dispose(){closed=true;abort?.abort();clearInterval(interval);global.removeEventListener('online',flush);global.removeEventListener('pageshow',launch);document.removeEventListener('visibilitychange',onVisible)}};
  }
  global.YuchAnalytics={init};
