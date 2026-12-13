@@ -4,8 +4,8 @@
 const SDK='https://www.gstatic.com/firebasejs/10.14.1/';
 const TTL=30*60*1000;
 const fail=message=>{throw new Error(message)};
-const codeOK=c=>/^\d{6}$/.test(c);
-const randomCode=()=>String(100000+crypto.getRandomValues(new Uint32Array(1))[0]%900000);
+const codeOK=c=>/^\d{3}$/.test(c);
+const randomCode=()=>String(crypto.getRandomValues(new Uint32Array(1))[0]%1000).padStart(3,'0');
 const timeout=(p,ms=18000)=>new Promise((resolve,reject)=>{const t=setTimeout(()=>reject(new Error('Нет ответа от сетевого сервиса. Проверьте интернет и повторите.')),ms);Promise.resolve(p).then(v=>{clearTimeout(t);resolve(v)},e=>{clearTimeout(t);reject(e)})});
 const clone=o=>JSON.parse(JSON.stringify(o));
 function errorText(e){
@@ -41,18 +41,21 @@ class Client {
  _detach(){for(const u of this.unsubs.splice(0))try{u()}catch{};if(this.roomUnsub){this.roomUnsub();this.roomUnsub=null;}}
  close(){++this.seq;this._detach();this.room=null;this.code=null;this.connected=false;if(this.db)this.D.goOffline(this.db);this.onConnection(false);}
  async _prime(code){const seq=this.seq;const snap=await timeout(this.D.get(this._ref(code)));if(seq!==this.seq)fail('Подключение отменено.');return snap.val();}
- _watch(code){if(this.roomUnsub)this.roomUnsub();this.code=code;const seq=this.seq;this.roomUnsub=this.D.onValue(this._ref(code),s=>{if(seq!==this.seq||this.code!==code)return;const r=s.val();if(!r){this.onError(new Error('Партия больше не существует.'));return}if(this.room&&this.room.createdAt===r.createdAt&&r.rev<this.room.rev)return;this.room=r;this.onRoom(r)},e=>{if(seq===this.seq)this.onError(e)});}
+ _watch(code){if(this.roomUnsub)this.roomUnsub();this.code=code;const seq=this.seq;this.roomUnsub=this.D.onValue(this._ref(code),s=>{if(seq!==this.seq||this.code!==code)return;const r=s.val();if(!r||!this.seat(r)||(this.room&&this.room.createdAt!==r.createdAt)){this.onError(new Error('Партия больше не существует.'));return}if(this.room&&this.room.createdAt===r.createdAt&&r.rev<this.room.rev)return;this.room=r;this._trackRound(r);this.onRoom(r)},e=>{if(seq===this.seq)this.onError(e)});}
  async create({name,seat,variant,payload,baseMs,incMs,turn=1}){
   if(!this.connected)fail('Нет соединения.');const seq=this.seq;const D=this.D;
   const data={schema:1,host:this.uid,guest:'',hostName:name,guestName:'',hostSeat:seat,variant,baseMs,incMs,whiteMs:baseMs,blackMs:baseMs,turn,turnAt:D.serverTimestamp(),createdAt:D.serverTimestamp(),changedAt:D.serverTimestamp(),status:'waiting',rev:0,round:1,action:'create',actor:this.uid,drawBy:'',rematchBy:'',outcome:2,reason:'',payload};
-  for(let i=0;i<5;i++){
+  for(let i=0;i<12;i++){
    if(seq!==this.seq)fail('Подключение отменено.');const code=randomCode();
-   try{await timeout(D.set(this._ref(code),data));}catch(e){if(/permission.denied|PERMISSION_DENIED/i.test(String(e.code||'')+' '+e.message)&&i<4)continue;throw e;}
+   try{await timeout(D.set(this._ref(code),data));}catch(e){if(/permission.denied|PERMISSION_DENIED/i.test(String(e.code||'')+' '+e.message)&&i<11)continue;throw e;}
    if(seq!==this.seq)fail('Подключение отменено.');this.room=null;this._watch(code);return code;
   }fail('Не удалось создать код партии.');
  }
  async join(code,name){
-  if(!codeOK(code))fail('Введите шестизначный код.');if(!this.connected)fail('Нет соединения.');const seq=this.seq;
+  if(!codeOK(code))fail('Введите трёхзначный код.');if(!this.connected)fail('Нет соединения.');const seq=this.seq;
+  const key='yuch:network:v1:join-at';let last=0;try{last=Number(localStorage.getItem(key)||0)}catch{}if(Date.now()-last<3000)fail('Подождите 3 секунды перед следующей попыткой.');try{localStorage.setItem(key,String(Date.now()))}catch{}
+  try{await timeout(this.D.set(this.D.ref(this.db,`yuchNetwork/joinAttempts/${this.uid}`),{game:this.game,code,at:this.serverTime()}));}catch(e){if(/permission.denied|PERMISSION_DENIED/i.test(String(e.code||'')+' '+e.message))fail('Слишком частые попытки или не обновлены правила Firebase. Повторите через 3 секунды.');throw e;}
+  if(seq!==this.seq)fail('Подключение отменено.');
   // Keep the room subscribed while claiming a seat: transaction callbacks can otherwise start with null.
   let off=()=>{},r;
   try{
@@ -68,9 +71,10 @@ class Client {
     r=res.snapshot.val();if(!res.committed&&(!r||r.guest!==this.uid))fail('Не удалось занять место: партия уже началась или код истёк.');
    }
    if(seq!==this.seq)fail('Подключение отменено.');if(!r||r.status==='cancelled')fail('Партия отменена.');
-   this.room=r;this._watch(code);this.onRoom(r);return r;
+   this.room=r;this._watch(code);this._trackRound(r);this.onRoom(r);return r;
   }finally{off();}
  }
+ _trackRound(r){try{if(!this.seat(r)||!['playing','ended'].includes(r.status))return;const a=global.YuchGameStats;if(!a?.hasConsent())return;const k='yuch.analytics.rounds.'+this.game;let seen=JSON.parse(localStorage.getItem(k)||'[]');for(const event of (r.status==='playing'?['game_start']:['game_finish'])){const id=r.createdAt+':'+r.round+':'+event;if(!seen.includes(id)&&a.track(event,this.game)){seen.push(id);localStorage.setItem(k,JSON.stringify(seen.slice(-400)));}}}catch{}}
  seat(r=this.room){return r?.host===this.uid?r.hostSeat:r?.guest===this.uid?-r.hostSeat:0;}
  async change(expected,action,mutate){
   if(!this.connected||!this.code||!this.room)fail('Связь потеряна. Дождитесь переподключения.');const seq=this.seq,code=this.code,stamp=this.room.createdAt;
@@ -81,7 +85,7 @@ class Client {
   },{applyLocally:false});
   if(seq!==this.seq)return null;
   if(!result.committed)fail('Партия изменилась. Повторите действие.');
-  const r=result.snapshot.val();if(!this.room||this.room.rev<=r.rev){this.room=r;this.onRoom(r);}return r;
+  const r=result.snapshot.val();if(!this.room||this.room.rev<=r.rev){this.room=r;this._trackRound(r);this.onRoom(r);}return r;
  }
 }
 // Generic code-only lobby. Game-specific options are supplied by the adapter.
@@ -96,7 +100,7 @@ class Lobby {
   const label=(text,el)=>{const l=document.createElement('label');l.textContent=text+' ';l.append(el);r.append(l);};
   if(this.screen==='choice'){
    button('Создать игру',()=>this.setScreen('create'),true,this.busy);button('Ввести код',()=>this.setScreen('join'),false,this.busy);
-   if(o.resumeCode?.())button('Вернуться в партию '+o.resumeCode(),()=>this.run(()=>o.join(o.resumeCode(),this.name||'Игрок')),false,this.busy);
+   if(codeOK(o.resumeCode?.()||''))button('Вернуться в партию '+o.resumeCode(),()=>this.run(()=>o.join(o.resumeCode(),this.name||'Игрок')),false,this.busy);
    button('‹ Меню',()=>o.back(),false,this.busy);
   }else if(this.screen==='waiting'){
    const p=document.createElement('p');p.textContent=o.invite?'Отправьте ссылку сопернику':'Передайте код сопернику';r.append(p);const c=document.createElement('div');c.className='yuch-room-code';c.textContent=this.code;r.append(c);
@@ -109,7 +113,7 @@ class Lobby {
    if(this.screen==='create'){
     if(o.settings)r.append(o.settings);button('Создать игру',()=>this.run(()=>o.create(this.name.trim()||'Игрок')),true,this.busy);
    }else{
-    const c=document.createElement('input');c.type='text';c.inputMode='numeric';c.maxLength=6;c.pattern='[0-9]{6}';c.placeholder='000000';c.value=this.code;c.autocomplete='off';c.disabled=this.busy;c.oninput=()=>{this.code=c.value.replace(/\D/g,'').slice(0,6);c.value=this.code;b.disabled=!codeOK(this.code)||this.busy};label('Код партии',c);const b=button('Присоединиться',()=>this.run(()=>o.join(this.code,this.name.trim()||'Игрок')),true,this.busy||!codeOK(this.code));
+    const c=document.createElement('input');c.type='text';c.inputMode='numeric';c.maxLength=3;c.pattern='[0-9]{3}';c.placeholder='000';c.value=this.code;c.autocomplete='off';c.disabled=this.busy;c.oninput=()=>{this.code=c.value.replace(/\D/g,'').slice(0,3);c.value=this.code;b.disabled=!codeOK(this.code)||this.busy};label('Код партии',c);const b=button('Присоединиться',()=>this.run(()=>o.join(this.code,this.name.trim()||'Игрок')),true,this.busy||!codeOK(this.code));
    }button('‹ Назад',()=>{o.abort?.();this.setScreen('choice')},false,this.busy);
   }
   const p=document.createElement('p');p.className='yuch-message';p.setAttribute('role','status');p.textContent=this.busy?'Подключение…':this.error;r.append(p);
