@@ -86,7 +86,7 @@ class Client {
 }
 // Generic code-only lobby. Game-specific options are supplied by the adapter.
 class Lobby {
- constructor(root,opts){this.root=root;this.opts=opts;this.screen='choice';this.busy=false;this.code='';this.error='';this.name=opts.name||'';this.render();}
+ constructor(root,opts){this.root=root;this.opts=opts;this.screen=opts.invite&&codeOK(opts.inviteCode)?'join':'choice';this.busy=false;this.code=this.screen==='join'?opts.inviteCode:'';this.error='';this.name=opts.name||'';this.render();}
  setScreen(screen){this.screen=screen;this.error='';this.busy=false;this.render();}
  setError(e){this.error=typeof e==='string'?e:errorText(e);this.busy=false;this.render();}
  waiting(code){this.code=code;this.setScreen('waiting');}
@@ -99,8 +99,10 @@ class Lobby {
    if(o.resumeCode?.())button('Вернуться в партию '+o.resumeCode(),()=>this.run(()=>o.join(o.resumeCode(),this.name||'Игрок')),false,this.busy);
    button('‹ Меню',()=>o.back(),false,this.busy);
   }else if(this.screen==='waiting'){
-   const p=document.createElement('p');p.textContent='Передайте код сопернику';r.append(p);const c=document.createElement('div');c.className='yuch-room-code';c.textContent=this.code;r.append(c);
+   const p=document.createElement('p');p.textContent=o.invite?'Отправьте ссылку сопернику':'Передайте код сопернику';r.append(p);const c=document.createElement('div');c.className='yuch-room-code';c.textContent=this.code;r.append(c);
+   if(o.invite){const u=new URL(location.href);u.search='';u.hash='';u.searchParams.set('room',this.code);const link=document.createElement('a');link.href=u.href;link.textContent=u.href;link.style.cssText='display:block;overflow-wrap:anywhere;color:inherit;font-size:12px;user-select:text';r.append(link);button('Копировать ссылку',async()=>{try{await navigator.clipboard.writeText(u.href);const p=r.querySelector('.yuch-message');if(p)p.textContent='Ссылка скопирована';}catch{this.setError('Скопируйте ссылку вручную.')}},false,this.busy);}else{
    button('Копировать код',async()=>{try{await navigator.clipboard.writeText(this.code);const p=r.querySelector('.yuch-message');if(p)p.textContent='Код скопирован';}catch{this.setError('Скопируйте код вручную.')}},false,this.busy);
+   }
    const p2=document.createElement('p');p2.className='yuch-waiting';p2.textContent='Ожидание соперника…';r.append(p2);button('Отменить',()=>this.run(()=>o.cancel()),false,this.busy);
   }else{
    const n=document.createElement('input');n.maxLength=24;n.value=this.name;n.placeholder='Ваше имя';n.autocomplete='nickname';n.disabled=this.busy;n.oninput=()=>{this.name=n.value;};label('Имя',n);

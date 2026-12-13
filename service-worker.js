@@ -1,6 +1,6 @@
 /* Studio Yuch PWA protocol 4: network-first navigation, scoped cache, exact build handshake. */
 const YUCH_SW_PROTOCOL=4;
-const VERSION="1.11.0";
+const VERSION="1.12.0";
 const PREFIX='yuch:'+self.registration.scope+':';
 const CACHE=PREFIX+VERSION;
 const DOC=new URL('index.html',self.registration.scope).href;
@@ -41,6 +41,7 @@ self.addEventListener('fetch',event=>{
  const url=new URL(request.url);if(!url.href.startsWith(ROOT))return;
  if(request.mode==='navigate'){
   const path=url.origin+url.pathname;
+  if(path===absolute('./games/memento/index.html')||path===absolute('./games/memento/')){event.respondWith((async()=>{const cache=await caches.open(CACHE);return (await cache.match(absolute('./games/memento/index.html')))||Response.error();})());return;}
   if(path!==ROOT&&path!==DOC)return; // do not replace arbitrary 404s with the game
   event.respondWith((async()=>{
    const cache=await caches.open(CACHE);
